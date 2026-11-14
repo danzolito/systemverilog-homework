@@ -86,5 +86,50 @@ module sort_three_floats (
     // The FLEN parameter is defined in the "import/preprocessed/cvw/config-shared.vh" file
     // and usually equal to the bit width of the double-precision floating-point number, FP64, 64 bits.
 
+    logic a_le_b, a_le_c, b_le_c;
+    logic err_ab, err_ac, err_bc;
+
+    f_less_or_equal cmp_ab (
+        .a   (unsorted[0]),
+        .b   (unsorted[1]),
+        .res (a_le_b),
+        .err (err_ab)
+    );
+
+    f_less_or_equal cmp_ac (
+        .a   (unsorted[0]),
+        .b   (unsorted[2]),
+        .res (a_le_c),
+        .err (err_ac)
+    );
+
+    f_less_or_equal cmp_bc (
+        .a   (unsorted[1]),
+        .b   (unsorted[2]),
+        .res (b_le_c),
+        .err (err_bc)
+    );
+
+    assign err = err_ab | err_ac | err_bc;
+
+    always_comb begin
+        if (a_le_b) begin
+            if (b_le_c)
+                sorted = {unsorted[0], unsorted[1], unsorted[2]};
+            else if (a_le_c)
+                sorted = {unsorted[0], unsorted[2], unsorted[1]};
+            else
+                sorted = {unsorted[2], unsorted[0], unsorted[1]};
+        end
+        else begin
+            if (a_le_c)
+                sorted = {unsorted[1], unsorted[0], unsorted[2]};
+            else if (b_le_c)
+                sorted = {unsorted[1], unsorted[2], unsorted[0]};
+            else
+                sorted = {unsorted[2], unsorted[1], unsorted[0]};
+        end
+    end
+
 
 endmodule

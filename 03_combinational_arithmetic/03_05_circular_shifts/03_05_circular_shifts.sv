@@ -33,6 +33,11 @@ module circular_right_shift_of_N_by_S_using_bit_slices_and_concatenation
   //
   // "Circular" means ABCDEFGH -> FGHABCDE when N = 8 and S = 3.
 
+  logic [2*N-1:0] doubled_a;
+
+  assign doubled_a = {a, a};
+  assign res = doubled_a[N+S-1:S];
+
 
 endmodule
 
@@ -49,5 +54,6 @@ module circular_right_shift_of_N_by_S_by_ORing_the_results_of_shift_operations
   //
   // "Circular" means ABCDEFGH -> FGHABCDE when N = 8 and S = 3.
 
+  assign res = (a >> S) | (a << (N-S));
 
 endmodule

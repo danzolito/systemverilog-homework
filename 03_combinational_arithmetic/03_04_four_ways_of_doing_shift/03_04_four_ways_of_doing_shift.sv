@@ -62,6 +62,8 @@ module right_shift_of_N_by_S_using_right_shift_operation
   // that shifts the unsigned input by S bits to the right
   // using logical right shift operation
 
+  assign res = a >> S;
+
 
 endmodule
 
@@ -78,6 +80,7 @@ module right_shift_of_N_by_S_using_concatenation
   // that shifts the unsigned input by S bits to the right
   // using concatenation operation
 
+  assign res = {{S{1'b0}}, a[N-1:S]};
 
 endmodule
 
@@ -93,6 +96,13 @@ module right_shift_of_N_by_S_using_for_inside_always
   // that shifts the unsigned input by S bits to the right
   // using "for" inside "always_comb"
 
+  always_comb begin
+    res = '0;
+
+    for (int i = 0; i < N - S; i++)
+      res[i] = a[i + S];
+  end
+
 
 endmodule
 
@@ -105,6 +115,14 @@ module right_shift_of_N_by_S_using_for_inside_generate
   // Implement a parameterized module
   // that shifts the unsigned input by S bits to the right
   // using "generate" and "for"
-
+  
+  generate
+    for (genvar i = 0; i < N; i++) begin : gen_bits
+      if (i < N - S)
+        assign res[i] = a[i + S];
+      else
+        assign res[i] = 1'b0;
+    end
+  endgenerate
 
 endmodule

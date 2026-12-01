@@ -19,5 +19,28 @@ module halve_tokens
     // a -> 110_011_101_000_1111
     // b -> 010_001_001_000_0101
 
+    logic parity;
+
+    assign b = a & parity;
+
+    always_ff @(posedge clk)
+        if (rst)
+            parity <= 1'b0;
+        else if (a)
+            parity <= ~parity;
+
+
+    // logic parity;
+    // logic b;
+
+    // always_ff @(posedge clk)
+    //     if (rst) begin
+    //         parity <= 1'b0;
+    //         b      <= 1'b0;
+    //     end
+    //     else begin
+    //         b      <= a & parity;
+    //         if (a) parity <= ~parity;
+    //     end
 
 endmodule

@@ -4,7 +4,7 @@
 
 module gearbox_1_to_2
 # (
-    parameter width = 0
+    parameter width = 8
 )
 (
     input                    clk,
@@ -26,6 +26,22 @@ module gearbox_1_to_2
     //
     // The module should work properly with reset 'rst'
     // and valid 'vld' signals
+
+    logic               half_vld;
+    logic [width - 1:0] half;
+
+    always_ff @ (posedge clk or posedge rst)
+        if (rst)
+        half_vld <= '0;
+        else if (up_vld)
+        half_vld <= ~ half_vld;
+
+    always_ff @ (posedge clk)
+        if (up_vld & ~ half_vld)
+        half <= up_data;
+
+    assign down_vld  = half_vld & up_vld;
+    assign down_data = { half, up_data };
 
 
 endmodule

@@ -30,15 +30,15 @@ module gearbox_1_to_2
     logic               half_vld;
     logic [width - 1:0] half;
 
-    always_ff @ (posedge clk or posedge rst)
+    always_ff @ (posedge clk)
         if (rst)
-        half_vld <= '0;
+            half_vld <= 1'b0;
         else if (up_vld)
-        half_vld <= ~ half_vld;
+            half_vld <= ~half_vld;
 
     always_ff @ (posedge clk)
-        if (up_vld & ~ half_vld)
-        half <= up_data;
+        if (up_vld)
+            half <= up_data;
 
     assign down_vld  = half_vld & up_vld;
     assign down_data = { half, up_data };

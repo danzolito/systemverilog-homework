@@ -26,19 +26,18 @@ module double_tokens
     // b -> 11011011110111111001111110
 
     logic [7:0] pending;
-    assign b = a | (pending != 0);
+    assign b = a | (pending != 0) | overflow;
 
     always_ff @(posedge clk) begin
         if (rst) begin
             pending  <= '0;
             overflow <= 1'b0;
         end
-        else if (!overflow) begin
+        else begin
             if (a) begin
+                pending <= pending + 1'b1;
                 if (pending == 8'd200)
                     overflow <= 1'b1;
-                else
-                    pending <= pending + 1'b1;
             end
             else if (pending != 0) begin
                 pending <= pending - 1'b1;
@@ -46,5 +45,25 @@ module double_tokens
         end
     end
 
+    // logic [7:0] pending;
+    // assign b = a | (pending != 0);
+
+    // always_ff @(posedge clk) begin
+    //     if (rst) begin
+    //         pending  <= '0;
+    //         overflow <= 1'b0;
+    //     end
+    //     else if (!overflow) begin
+    //         if (a) begin
+    //             if (pending == 8'd200)
+    //                 overflow <= 1'b1;
+    //             else
+    //                 pending <= pending + 1'b1;
+    //         end
+    //         else if (pending != 0) begin
+    //             pending <= pending - 1'b1;
+    //         end
+    //     end
+    // end
 
 endmodule

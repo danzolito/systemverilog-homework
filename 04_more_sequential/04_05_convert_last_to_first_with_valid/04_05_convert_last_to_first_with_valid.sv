@@ -24,5 +24,16 @@ module conv_last_to_first
     //
     // See README for full description of the task with timing diagram.
 
+    logic next_is_first;
+
+    always_ff @(posedge clock)
+        if (reset)
+            next_is_first <= 1'b1;
+        else if (up_valid)
+            next_is_first <= up_last;
+
+    assign down_valid = up_valid;
+    assign down_data  = up_data;
+    assign down_first = next_is_first;
 
 endmodule

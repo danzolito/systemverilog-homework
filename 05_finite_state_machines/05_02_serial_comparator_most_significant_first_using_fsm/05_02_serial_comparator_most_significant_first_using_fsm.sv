@@ -71,31 +71,18 @@ module serial_comparator_most_significant_first_using_fsm
   // but use the Finite State Machine to evaluate the result.
   // Most significant bits arrive first.
 
-  enum logic [2:0] {
-      st_a_less_b    = 3'b100,
-      st_equal       = 3'b010,
-      st_a_greater_b = 3'b001
-  } state, new_state;
+  logic ge_q, le_q;
 
-  always_comb begin
-      new_state = state;
-
-      if (state == st_equal) begin
-          if (a < b)
-              new_state = st_a_less_b;
-          else if (a > b)
-              new_state = st_a_greater_b;
-      end
-  end
+  assign a_less_b    = ~ge_q | (le_q & ~a & b);
+  assign a_eq_b      = ge_q & le_q & (a == b);
+  assign a_greater_b = ~le_q | (ge_q & a & ~b);
 
   always_ff @(posedge clk) begin
-      if (rst)
-          state <= st_equal;
-      else
-          state <= new_state;
+    if (rst)
+      {ge_q, le_q} <= 2'b11;
+    else
+      {ge_q, le_q} <= {~a_less_b, ~a_greater_b};
   end
-
-  assign {a_less_b, a_eq_b, a_greater_b} = new_state;
 
 
 endmodule

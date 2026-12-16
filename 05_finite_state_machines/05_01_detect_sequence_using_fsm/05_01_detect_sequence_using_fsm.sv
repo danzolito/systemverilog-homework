@@ -75,5 +75,48 @@ module detect_6_bit_sequence_using_fsm
   //
   // Hint: See Lecture 3 for details
 
+  enum logic [2:0] {
+    IDLE,
+    S1,
+    S11,
+    S110,
+    S1100,
+    S11001,
+    MATCH
+  } state, new_state;
+
+  always_comb begin
+      new_state = IDLE;
+
+      case (state)
+          IDLE:   if (a) new_state = S1;
+          S1:     if (a) new_state = S11;
+
+          S11, MATCH: begin
+              if (a) new_state = S11;
+              else   new_state = S110;
+          end
+
+          S110: begin
+              if (a) new_state = S1;
+              else   new_state = S1100;
+          end
+
+          S1100:  if (a) new_state = S11001;
+          S11001: if (a) new_state = MATCH;
+
+          default: new_state = IDLE;
+      endcase
+  end
+
+  always_ff @(posedge clk) begin
+      if (rst)
+          state <= IDLE;
+      else
+          state <= new_state;
+  end
+
+  assign detected = (state == MATCH);
+
 
 endmodule

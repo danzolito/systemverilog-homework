@@ -36,6 +36,66 @@ module sort_floats_using_fsm (
     // The FLEN parameter is defined in the "import/preprocessed/cvw/config-shared.vh" file
     // and usually equal to the bit width of the double-precision floating-point number, FP64, 64 bits.
 
+    enum logic [1:0] {
+        IDLE,
+        CMP_AB,
+        CMP_C,
+        CMP_LAST
+    } state;
 
+    logic [FLEN - 1:0] lo, hi;
+    logic err_q;
+
+    assign busy = (state != IDLE);
+
+    assign f_le_a = sorted[0];
+    assign f_le_b = sorted[1];
+
+    assign lo = f_le_res ? f_le_a : f_le_b;
+    assign hi = f_le_res ? f_le_b : f_le_a;
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            state     <= IDLE;
+            valid_out <= 1'b0;
+            err_q     <= 1'b0;
+            err       <= 1'b0;
+        end
+        else begin
+            valid_out <= (state == CMP_LAST);
+            err       <= (state == CMP_LAST)
+                      && (err_q || f_le_err);
+
+            case (state)
+
+                IDLE: begin
+                    if (valid_in) begin
+                        sorted <= unsorted;
+                        state  <= CMP_AB;
+                    end
+                end
+
+                CMP_AB: begin
+                    sorted <= {hi, sorted[2], lo};
+                    err_q  <= f_le_err;
+                    state  <= CMP_C;
+                end
+
+                CMP_C: begin
+                    sorted <= {sorted[2], lo, hi};
+                    err_q  <= err_q || f_le_err;
+                    state  <= CMP_LAST;
+                end
+
+                CMP_LAST: begin
+                    sorted <= {lo, hi, sorted[2]};
+                    state  <= IDLE;
+                end
+
+                default: state <= IDLE;
+
+            endcase
+        end
+    end
 
 endmodule
